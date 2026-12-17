@@ -16,3 +16,14 @@ jobs:
       is-supporting-python-3-7-in-linux: true
   call-workflow-lint:
     uses: yukihiko-shinoda/reusable-workflow-invoke-lint-lint/.github/workflows/workflow.yml@91b62a3b47d14f3c10c76e5d79d4f9a4ca8af13c  # v1.1.0
+  # Single required status check for branch protection,
+  # so that matrix changes don't require updating the protection settings.
+  all-green:
+    if: always()
+    needs:
+      - call-workflow-test
+      - call-workflow-lint
+    runs-on: ubuntu-latest
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
