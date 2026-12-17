@@ -101,7 +101,8 @@ class Validation:
             return None
 
         if self.yaml_value is not None and not isinstance(self.yaml_value, actual_expected_type):
-            msg = f"Field '{self.field_name}' expected {actual_expected_type.__name__}, got {type(self.yaml_value).__name__}"
+            yaml_type = type(self.yaml_value)
+            msg = f"Field {self.field_name!r} expected {actual_expected_type.__name__}, got {yaml_type.__name__}"
             return ConfigValidationError(msg)
         return None
 
