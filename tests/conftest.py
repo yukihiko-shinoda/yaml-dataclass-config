@@ -29,7 +29,8 @@ from yamldataclassconfig.utility import build_path
 def temporary_yaml_file(content: str) -> Generator[Path, None, None]:
     """Create a temporary YAML file that gets cleaned up automatically."""
     # NamedTemporaryFile causes PermissionError in Windows:
-    # - Windows environment: When reopening a file created with `NamedTemporaryFile`, a `PermissionError` occurs #Python - Qiita
+    # - Windows environment: When reopening a file created with `NamedTemporaryFile`, a `PermissionError` occurs
+    #   #Python - Qiita
     #   https://qiita.com/yuji38kwmt/items/c6f50e1fc03dafdcdda0
     with tempfile.TemporaryDirectory() as str_temp_dir:
         path = Path(str_temp_dir) / "temp.yml"

@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 dev = [
     "bump-my-version",
     "fixturefilehandler",
-    "invokelint[basic]>=0.19.0",
+    "invokelint[basic]>=0.23.0",
     "pytest-resource-path",
     "pyvelocity; python_version >= '3.9'",
     "types-pyyaml>=6.0.12.12",
@@ -42,6 +42,7 @@ classifiers = [
             "Programming Language :: Python :: 3.12",
             "Programming Language :: Python :: 3.13",
             "Programming Language :: Python :: 3.14",
+            "Programming Language :: Python :: 3.15",
             "Topic :: Software Development",
             "Topic :: Software Development :: Quality Assurance",
             "Typing :: Typed",
@@ -109,8 +110,11 @@ wrap-summaries = 119
 # This setting follows the Black documentation in case when we use flake8-bugbear:
 # - Using Black with other tools - Black 25.1.0 documentation
 #   https://black.readthedocs.io/en/stable/guides/using_black_with_other_tools.html#bugbear
-# Set max_line_length to account for B950's 10% allowance to maintain consistency with pyvelocity
-max_line_length = 108
+# B950 reports lines longer than 109 * 1.1 = 119.9, which allows up to 119 characters like the other tools.
+max_line_length = 109
+# The default (auto) uses multiprocessing, which fails with `PermissionError: [Errno 1] Operation not permitted`
+# when creating a Unix socket inside a sandbox such as Claude Code's.
+jobs = 1
 extend_ignore = [
   # For compatibility with Black:
   # - Using Black with other tools - Black 25.1.0 documentation
@@ -122,6 +126,10 @@ extend_ignore = [
   "H306",
   # Cohesion may be in experimental.
   "H601",
+]
+extend_select = [
+  # The opinionated warnings of flake8-bugbear, including B950 (line too long), are disabled by default.
+  "B9",
 ]
 statistics = true
 show_source = true
@@ -160,8 +168,14 @@ line-length = 119
 
 [tool.ruff.lint]
 external = [
-    "DUO",  # dlint
-    "H",    # Openstack/hacking
+    # Rules of flake8-bugbear that Ruff does not run by default (preview only, or not implemented):
+    "B043",  # Do not call delattr with a constant attribute value
+    "B901",  # Return with a value in a generator
+    "B903",  # Class could be a data class
+    "B909",  # Mutation of a loop iterable during iteration
+    "B950",  # Line too long
+    "DUO",   # dlint
+    "H",     # Openstack/hacking
 ]
 select = [
     "ALL",

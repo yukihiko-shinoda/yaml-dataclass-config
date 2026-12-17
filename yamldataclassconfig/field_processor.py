@@ -38,7 +38,8 @@ class TypeHint:
     def get_automatic_default(self) -> Field[Any]:
         return cast(
             "Field[Any]",
-            field(default_factory=self.default) if callable(self.default) else field(default=self.default),  # pylint: disable=invalid-field-call
+            # pylint: disable-next=invalid-field-call
+            field(default_factory=self.default) if callable(self.default) else field(default=self.default),
         )
 
 

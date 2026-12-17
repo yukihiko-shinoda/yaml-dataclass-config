@@ -30,7 +30,7 @@ class DataclassType:
         for field in (field for field in fields(self.cls) if field.name == field_name):
             return self._get_field_default(field, field_name)
         # Field not found (shouldn't happen), raise the original error
-        msg = f"Configuration must be loaded before accessing '{field_name}'. Call load() first."
+        msg = f"Configuration must be loaded before accessing {field_name!r}. Call load() first."
         raise ConfigNotLoadedError(msg)
 
     def _get_field_default(self, field: Field[Any], field_name: str) -> Any:  # noqa: ANN401
@@ -39,7 +39,7 @@ class DataclassType:
         if field.default_factory is not MISSING:
             return field.default_factory()
         # Field has no default, raise the original error
-        msg = f"Configuration must be loaded before accessing '{field_name}'. Call load() first."
+        msg = f"Configuration must be loaded before accessing {field_name!r}. Call load() first."
         raise ConfigNotLoadedError(msg)
 
 
@@ -64,7 +64,7 @@ class ConfigProperty:
                 # During deserialization, return field defaults to allow dataclasses-json to work
                 return DataclassType(obj.__class__).get_field_default(self.name)
             # Normal access before load should raise error
-            msg = f"Configuration must be loaded before accessing '{self.name}'. Call load() first."
+            msg = f"Configuration must be loaded before accessing {self.name!r}. Call load() first."
             raise ConfigNotLoadedError(msg)
 
         return getattr(obj, self.private_name)
