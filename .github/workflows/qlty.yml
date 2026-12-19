@@ -10,7 +10,7 @@ permissions:
   id-token: write
 jobs:
   call-workflow:
-    uses: yukihiko-shinoda/reusable-workflow-invoke-lint-qlty/.github/workflows/workflow.yml@d559042ef2b0dc7bb96be1e03a1c4abd1d100a69  # v1.1.0
+    uses: yukihiko-shinoda/reusable-workflow-invoke-lint-qlty/.github/workflows/workflow.yml@676ff059c8123ef517f394c2872691250af12c16  # v1.1.1
     permissions:
       contents: read
       id-token: write
