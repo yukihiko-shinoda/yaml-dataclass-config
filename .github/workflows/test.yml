@@ -15,7 +15,7 @@ jobs:
       support-python-versions: "[ '3.15', '3.14', '3.13', '3.12', '3.11', '3.10', '3.9', '3.8' ]"
       is-supporting-python-3-7-in-linux: true
   call-workflow-lint:
-    uses: yukihiko-shinoda/reusable-workflow-invoke-lint-lint/.github/workflows/workflow.yml@91b62a3b47d14f3c10c76e5d79d4f9a4ca8af13c  # v1.1.0
+    uses: yukihiko-shinoda/reusable-workflow-invoke-lint-lint/.github/workflows/workflow.yml@c687e684da81bf5ef696ec2331bace75196dead5  # v1.1.1
   # Single required status check for branch protection,
   # so that matrix changes don't require updating the protection settings.
   all-green:
