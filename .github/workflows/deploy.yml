@@ -6,6 +6,6 @@ permissions:
   contents: read
 jobs:
   call-workflow:
-    uses: yukihiko-shinoda/reusable-workflow-invoke-lint-deploy/.github/workflows/workflow.yml@926db30ee44a91868b0245fe1d0c1dd4eafec38b  # v1.0.1
+    uses: yukihiko-shinoda/reusable-workflow-invoke-lint-deploy/.github/workflows/workflow.yml@d277ace6863b531c45e00beb5c6c9f8d11990741  # v1.0.2
     secrets:
       pypi_password: ${{ secrets.PYPI_PASSWORD }}
