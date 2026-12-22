@@ -5,7 +5,6 @@ build-backend = "setuptools.build_meta"
 [dependency-groups]
 dev = [
     "bump-my-version",
-    "fixturefilehandler",
     "invokelint[basic]>=0.23.0",
     "pytest-resource-path",
     "pyvelocity; python_version >= '3.9'",
