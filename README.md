@@ -213,61 +213,55 @@ def test_something(yaml_config: None) -> None:
 ```
 
 <!-- markdownlint-disable no-trailing-punctuation -->
-### Use path to YAML config file as same as production when test?
+### Test production code that calls `CONFIG.load()` without arguments?
 <!-- markdownlint-enable no-trailing-punctuation -->
 
-[fixturefilehandler](https://pypi.org/project/fixturefilehandler/)
-can replace config.yml with tests/config.yml.dist easily.
-Please call all `DeployerFactory.create` with `YamlConfigFilePathBuilder` instance argument
-to create ConfigDeployer.
-Then, set target directory which config.yml should be placed into `path_target_directory`.
+Point `FILE_PATH` of the global config to the YAML file for unit testing, such as `tests/config.yml.dist`,
+only during the test. Then `CONFIG.load()` in production code loads that file without any change to the code.
+The original `FILE_PATH` is restored after each test, and the production `config.yml` is never touched.
 
 Case when unittest:
 
 ```python
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
-from fixturefilehandler.factories import DeployerFactory
-from fixturefilehandler.file_paths import YamlConfigFilePathBuilder
+from yamldataclassconfig import build_path
 
 from yourproduct import CONFIG
 
 
-ConfigDeployer = DeployerFactory.create(YamlConfigFilePathBuilder(path_target_directory=Path(__file__).parent.parent))
+PATH_CONFIG_FOR_TEST = build_path(Path(__file__).parent.parent / "tests" / "config.yml.dist")
 
 
 class ConfigurableTestCase(unittest.TestCase):
     def setUp(self) -> None:
-        ConfigDeployer.setup()
+        patcher = patch.object(CONFIG, "FILE_PATH", PATH_CONFIG_FOR_TEST)
+        patcher.start()
+        self.addCleanup(patcher.stop)
         CONFIG.load()
-
-    def doCleanups(self) -> None:
-        ConfigDeployer.teardown()
 ```
 
 Case when pytest:
 
 ```python
 from pathlib import Path
-from typing import Generator
 
 import pytest
-from fixturefilehandler.factories import DeployerFactory
-from fixturefilehandler.file_paths import YamlConfigFilePathBuilder
+
+from yamldataclassconfig import build_path
 
 from yourproduct import CONFIG
 
 
-ConfigDeployer = DeployerFactory.create(YamlConfigFilePathBuilder(path_target_directory=Path(__file__).parent.parent))
+PATH_CONFIG_FOR_TEST = build_path(Path(__file__).parent.parent / "tests" / "config.yml.dist")
 
 
 @pytest.fixture
-def yaml_config() -> Generator[None, None, None]:
-    ConfigDeployer.setup()
+def yaml_config(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(CONFIG, "FILE_PATH", PATH_CONFIG_FOR_TEST)
     CONFIG.load()
-    yield
-    ConfigDeployer.teardown()
 
 
 def test_something(yaml_config: None) -> None:

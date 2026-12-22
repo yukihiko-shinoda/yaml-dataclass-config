@@ -1,22 +1,19 @@
 from pathlib import Path
-from typing import Generator
 
 import pytest
-from fixturefilehandler.factories import DeployerFactory
-from fixturefilehandler.file_paths import YamlConfigFilePathBuilder
+
+from yamldataclassconfig import build_path
 
 from yourproduct import CONFIG
 
 
-ConfigDeployer = DeployerFactory.create(YamlConfigFilePathBuilder(path_target_directory=Path(__file__).parent.parent))
+PATH_CONFIG_FOR_TEST = build_path(Path(__file__).parent.parent / "tests" / "config.yml.dist")
 
 
 @pytest.fixture
-def yaml_config() -> Generator[None, None, None]:
-    ConfigDeployer.setup()
+def yaml_config(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(CONFIG, "FILE_PATH", PATH_CONFIG_FOR_TEST)
     CONFIG.load()
-    yield
-    ConfigDeployer.teardown()
 
 
 def test_something(yaml_config: None) -> None:
